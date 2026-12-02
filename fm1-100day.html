@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM-1 · Skiff 合成器 100 天 · 每日 10 分钟</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1d2330; --muted:#6b7280;
+  --line:#e5e8ef; --accent:#3b5bdb; --accent-soft:#eef2ff;
+  --theory:#3b6fd4; --harmony:#7c4dbd; --melody:#d97706; --rhythm:#0f8a70; --gear:#334155;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:-.5px;font-size:15px;flex:none}
+.brand h1{margin:0;font-size:17px;line-height:1.3}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#c8cfdd;background:#fafbfc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#324ec2}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.datebox{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:5px 9px;background:#fff}
+.datebox input{border:0;background:transparent;font-size:12px;outline:none}
+.layout{max-width:1440px;margin:0 auto;padding:22px 28px 80px;display:grid;grid-template-columns:214px minmax(0,1fr);gap:22px;align-items:start}
+.sidebar{position:sticky;top:86px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.side-nav{padding:8px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:11px;padding:10px 12px;text-align:left;font-weight:600;font-size:13px;color:#4b5563}
+.nav-item:hover{background:#f7f8fb}
+.nav-item.on{background:var(--accent-soft);color:var(--accent)}
+.nav-num{font-size:11px;color:#9aa3b2;width:20px;font-variant-numeric:tabular-nums}
+.phase-list{padding:10px 8px}
+.phase-list h3{font-size:11px;color:#9aa3b2;margin:6px 10px 8px;letter-spacing:.08em}
+.phase-btn{width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:9px;font-size:12px;color:#4b5563;display:flex;justify-content:space-between;gap:8px}
+.phase-btn:hover{background:#f7f8fb}
+.phase-btn .rng{color:#a3abb8;font-size:10px}
+main{min-width:0;display:flex;flex-direction:column;gap:18px}
+.view{display:none}
+.view.on{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:20px;letter-spacing:-.2px}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;gap:16px}
+.dash{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:16px 18px}
+.stat .label{font-size:11px;color:var(--muted)}
+.stat .value{font-size:26px;font-weight:750;letter-spacing:-1px;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .sub{font-size:11px;color:#9aa3b2}
+.stat .bar{height:5px;border-radius:4px;background:#eef0f4;margin-top:10px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .35s}
+.today-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.card{padding:20px 22px}
+.day-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.day-title{margin:2px 0 4px;font-size:23px;letter-spacing:-.5px}
+.day-meta{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;padding:4px 10px}
+.task{display:flex;gap:12px;padding:12px 0;border-top:1px solid #f0f2f6;align-items:flex-start}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:3px 0 0;flex:none;cursor:pointer}
+.task-body{min-width:0}
+.task-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:5px;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.t-热身{background:#e5f6f1;color:var(--rhythm)}
+.t-原理{background:#eaf1ff;color:var(--theory)}
+.t-动手{background:#fff2df;color:var(--melody)}
+.t-变体{background:#f2eaff;color:var(--harmony)}
+.t-存档{background:#eceff4;color:var(--gear)}
+.task-text{font-size:14px;color:#2b3240}
+.task.done .task-text{color:#9aa3b2;text-decoration:line-through}
+.logbox{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.logbox label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px}
+textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;outline:none;font-size:13px}
+textarea:focus{border-color:#b9c6f4;background:#fff}
+.rating{display:flex;align-items:center;gap:5px;margin-top:12px}
+.rating span{font-size:11px;color:var(--muted);margin-right:6px}
+.rate-btn{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;color:#9aa3b2;font-weight:700}
+.rate-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.side-card{display:flex;flex-direction:column;gap:16px}
+.radar-wrap{display:grid;place-items:center;padding:6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);justify-content:center}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.week{display:flex;gap:4px;align-items:flex-end;height:64px;padding:0 2px}
+.week div{flex:1;border-radius:4px 4px 2px 2px;background:#e8ebf1;min-height:4px;position:relative}
+.week div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:#9aa3b2}
+.week-label{margin-top:20px}
+.notice{background:#fffaf0;border:1px solid #f4e3bd;color:#8a6420;border-radius:12px;padding:11px 13px;font-size:12px}
+.notice b{color:#6d4e12}
+.roadmap-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;color:#4b5563}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.day-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:10px}
+.day-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:6px;transition:transform .12s,border-color .12s}
+.day-card:hover{transform:translateY(-2px);border-color:#b9c6f4}
+.day-card.cur{border-color:var(--accent);box-shadow:0 0 0 2px rgba(59,91,219,.12)}
+.day-card .n{font-size:10px;color:#9aa3b2;font-weight:700;letter-spacing:.06em}
+.day-card .t{font-size:13px;font-weight:700;line-height:1.35}
+.day-card .p{font-size:11px;color:var(--muted);margin-top:auto;display:flex;justify-content:space-between}
+.dot{width:7px;height:7px;border-radius:50%;background:#dfe3ea;display:inline-block}
+.dot.ok{background:#2f9e7d}
+.dot.part{background:#e0a33a}
+.mini-table{width:100%;border-collapse:collapse;font-size:12px}
+.mini-table th,.mini-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.mini-table th{font-size:11px;color:#9aa3b2;font-weight:700}
+.mini-table tr:hover td{background:#fafbfe}
+.clicklink{border:0;background:transparent;color:var(--accent);font-weight:700;padding:0;font-size:12px}
+.progress-mini{height:5px;width:64px;border-radius:4px;background:#eef0f4;overflow:hidden;margin-top:5px}
+.progress-mini i{display:block;height:100%;background:var(--accent)}
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ref-block h3{margin:0 0 12px;font-size:14px}
+.kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f0f2f6;font-size:12px}
+.kv:last-child{border-bottom:0}
+.kv b{width:88px;flex:none;color:#4b5563}
+.kv span{color:var(--muted)}
+.keyboard-shell{position:relative;height:132px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;user-select:none}
+.keys{position:relative;height:100%}
+.wkey{position:absolute;top:0;height:100%;width:12.5%;border:1px solid #d7dbe3;border-radius:0 0 7px 7px;background:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:10px;color:#8d95a3}
+.wkey.on{background:#e8eeff;color:var(--accent)}
+.bkey{position:absolute;top:0;height:62%;width:7.6%;border-radius:0 0 6px 6px;background:#26303f;color:#aab2c0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:9px}
+.bkey.on{background:var(--accent);color:#fff}
+.chord-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chord-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700}
+.chord-btn:hover{border-color:var(--accent);color:var(--accent)}
+select{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#fff;font-size:12px}
+.footnote{font-size:11px;color:#9aa3b2;margin-top:10px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:1060px){.dash{grid-template-columns:repeat(2,1fr)}.today-wrap{grid-template-columns:1fr}.ref-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.layout{grid-template-columns:1fr;padding:16px}.sidebar{position:static}.side-nav{display:flex;overflow:auto}.nav-item{white-space:nowrap}.phase-list{display:none}.topbar{padding:12px 16px;align-items:flex-start}.top-actions{gap:6px}.brand h1{font-size:15px}.day-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">FM1</div>
+    <div><h1>FM-1 · Skiff 100 天玩家手册</h1><p>当前系统 Skiff · 六轨 groovebox 路线 · 每日 10 分钟</p></div>
+  </div>
+  <div class="top-actions">
+    <label class="datebox">起始日 <input type="date" id="startDate"></label>
+    <label class="datebox">Skiff 版本 <input id="fwVer" placeholder="以机器显示为准" style="width:96px"></label>
+    <button class="btn" id="btnExport">导出记录</button>
+    <button class="btn" id="btnImport">导入记录</button>
+    <input type="file" id="fileInput" accept="application/json" hidden>
+    <button class="btn ghost" id="btnReset">重置</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav class="panel side-nav" id="nav">
+      <button class="nav-item on" data-view="today"><span class="nav-num">01</span>今日任务</button>
+      <button class="nav-item" data-view="roadmap"><span class="nav-num">02</span>100 天路线</button>
+      <button class="nav-item" data-view="ref"><span class="nav-num">03</span>Skiff 速查</button>
+      <button class="nav-item" data-view="log"><span class="nav-num">04</span>玩家记录</button>
+    </nav>
+    <div class="panel phase-list" id="phaseList"><h3>十个阶段</h3></div>
+  </aside>
+
+  <main>
+    <section class="view on" id="view-today">
+      <div class="section-head">
+        <div><h2>今天的进度</h2><p id="todaySub">勾选即自动保存，笔记留给自己看。</p></div>
+        <button class="btn" id="btnJump">跳到当前天</button>
+      </div>
+      <div class="grid dash">
+        <div class="panel stat"><div class="label">当前天数</div><div class="value" id="statDay">1</div><div class="bar"><i id="barDay" style="width:0%"></i></div><div class="sub">/ 100 天</div></div>
+        <div class="panel stat"><div class="label">任务完成</div><div class="value" id="statTasks">0</div><div class="bar"><i id="barTasks" style="width:0%"></i></div><div class="sub">/ 500 项小任务</div></div>
+        <div class="panel stat"><div class="label">连续打卡</div><div class="value" id="statStreak">0</div><div class="bar"><i id="barStreak" style="width:0%"></i></div><div class="sub">天（当天 5 项全勾）</div></div>
+        <div class="panel stat"><div class="label">当前阶段</div><div class="value" id="statPhase" style="font-size:16px;line-height:1.7">Skiff 安全与界面</div><div class="sub" id="statPhaseRange">Day 1–10</div></div>
+      </div>
+
+      <div class="today-wrap">
+        <div class="panel card">
+          <div class="day-head">
+            <div><div class="pill" id="dayPill">DAY 001</div><h3 class="day-title" id="dayTitle">确认版本</h3><div class="day-meta" id="dayMeta">阶段：Skiff 安全与界面</div></div>
+            <button class="btn primary" id="btnAllDone">五项全勾</button>
+          </div>
+          <div id="taskList"></div>
+          <div class="logbox">
+            <label for="note">玩家记录 · 今天发现了什么 / 卡在哪里</label>
+            <textarea id="note" placeholder="例：FEEL 的 CHANCE 设 50% 之后鼓轨活了。MENU › SYSTEM › CPU 已是 2 CORES。备份文件存到了桌面。"></textarea>
+            <div class="rating"><span>今日手感</span><div id="rateBox" style="display:flex;gap:5px"></div></div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="panel card">
+            <h3 style="margin:0 0 6px;font-size:14px">五维雷达</h3>
+            <div class="radar-wrap"><svg id="radar" width="260" height="240" viewBox="0 0 260 240"></svg></div>
+            <div class="legend" id="radarLegend"></div>
+          </div>
+          <div class="panel card">
+            <h3 style="margin:0 0 14px;font-size:14px">最近十天</h3>
+            <div class="week" id="week"></div>
+            <div class="week-label" style="font-size:10px;color:#9aa3b2;text-align:center">越靠右越近 · 柱高=当天完成度</div>
+          </div>
+          <div class="notice"><b>路线说明：</b>你的机器现在是 Skiff，整条路线以 Skiff 六轨工作流为主，原厂 V15/V16 只作回退参照。Day 1 先备份，Day 91–98 专门做固件选择与刷机/回退演练。刷机前永远先备份，别在主力工程上试新固件。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-roadmap">
+      <div class="section-head"><div><h2>100 天路线图</h2><p>点任意一天回看或预习。每阶段 10 天，每天 10 分钟：热身 1′ + 原理 2′ + 动手 4′ + 变体 2′ + 存档 1′。</p></div></div>
+      <div class="roadmap-tools" id="filter"><button class="chip on" data-p="all">全部 100 天</button></div>
+      <div class="day-grid" id="dayGrid"></div>
+    </section>
+
+    <section class="view" id="view-ref">
+      <div class="section-head"><div><h2>Skiff 速查台</h2><p>当前系统 Skiff 的界面、固件选择、刷机备份，外加音阶和弦与一个会响的小键盘。</p></div></div>
+      <div class="ref-grid">
+        <div class="panel card">
+          <h3>Skiff 能做什么（2.7 参照）</h3>
+          <div class="kv"><b>本质</b><span>六轨 groovebox，不只是 FM 合成器</span></div>
+          <div class="kv"><b>引擎</b><span>14 种合成与鼓引擎：ANALOG、FM6、PHASE、LOFI、SAMPLE、VOICE、TRIO、WHEEL、GRAIN、PHYS、NOISE、SLICE、DRUM、DRUM-X</span></div>
+          <div class="kv"><b>音色</b><span>148 个出厂音色，可按 BASS / LEAD / PAD / KEYS / PLUCK / DRUM / FX 类型筛选</span></div>
+          <div class="kv"><b>复音</b><span>两核 16 声部共享（MENU › SYSTEM › CPU 2 CORES）；单核 8 声部</span></div>
+          <div class="kv"><b>音序</b><span>每轨 64 步，和弦、音符长度、ratchet、触发条件、参数锁、swing</span></div>
+          <div class="kv"><b>编辑</b><span>SEQ › NOTES 钢琴卷帘；SEQ › FEEL 概率、力度、滑音；AUTOMATION 参数自动化</span></div>
+          <div class="kv"><b>结构</b><span>64 个 Pattern 共享池，每轨 16 个条目 A–P，SONG 串成整曲</span></div>
+          <div class="kv"><b>现场</b><span>PERFORM 启动、16 场景、throw、mute、FX 层（tape stop / freeze 等）</span></div>
+          <div class="kv"><b>编辑</b><span>浏览器 Skiff Editor 管工程、音色、备份；Skiff 不使用蓝牙 MIDI</span></div>
+        </div>
+        <div class="panel card">
+          <h3>Skiff 关键操作（新手先记这 12 个）</h3>
+          <div class="kv"><b>长按 HOME</b><span>松开进入 MENU；按住时显示按键地图</span></div>
+          <div class="kv"><b>MENU › SYSTEM</b><span>CPU 1 CORE / 2 CORES，关系到 8 还是 16 声部</span></div>
+          <div class="kv"><b>PRESETS</b><span>在步进页调步长、LENGTH，在音轨上调音色</span></div>
+          <div class="kv"><b>SEQ › NOTES</b><span>钢琴卷帘：PITCH、START、LENGTH、VELOCITY</span></div>
+          <div class="kv"><b>SEQ › FEEL</b><span>CHANCE、RATCHET、FLAM、NUDGE、重音、滑音</span></div>
+          <div class="kv"><b>SHIFT + PRESETS</b><span>选一段步进范围，统一编辑或复制粘贴</span></div>
+          <div class="kv"><b>按住步 + 转旋钮</b><span>参数锁 p-lock，把这一刻的参数钉在该步</span></div>
+          <div class="kv"><b>SAVE › PATTERNS</b><span>存 Pattern；共享池一共 64 个位置</span></div>
+          <div class="kv"><b>SONG</b><span>让六轨各自按条目列表走完整首曲</span></div>
+          <div class="kv"><b>PERFORM</b><span>量化启动、场景、throw、mute</span></div>
+          <div class="kv"><b>GLO / FX</b><span>全局效果与每轨效果、发送、PAN</span></div>
+          <div class="kv"><b>Skiff Editor</b><span>电脑端编辑器：备份、恢复、音序、音色管理</span></div>
+        </div>
+        <div class="panel card">
+          <h3>固件怎么选（别只看功能表）</h3>
+          <div class="kv"><b>Skiff</b><span>当前系统。六轨 groovebox，14 引擎，中文/视频教程完善，适合系统学编曲</span></div>
+          <div class="kv"><b>Felucca</b><span>Skiff 的上游，偏音色实验；Skiff 能读它的工程与音色</span></div>
+          <div class="kv"><b>SLOOP</b><span>四轨现场型 groovebox，鼓组和演出效果丰富</span></div>
+          <div class="kv"><b>X0X</b><span>808 / 909 鼓机加 303 酸性贝斯，专才而非通才</span></div>
+          <div class="kv"><b>Groove OS</b><span>付费的八轨 groovebox，功能强但Closed source</span></div>
+          <div class="kv"><b>FM1 Open</b><span>M-VAVE 官方开源分支，八轨、采样与浏览器工作台</span></div>
+          <div class="kv"><b>原厂 V15 / V16</b><span>回退用。V16 有多轨与 64 步；换回后蓝牙要重新配对</span></div>
+          <div class="kv"><b>判断标准</b><span>选工作流，不选参数数量。先用浏览器版试，再决定是否刷机</span></div>
+        </div>
+        <div class="panel card">
+          <h3>刷机与备份（安全底线）</h3>
+          <div class="kv"><b>先备份</b><span>Web 安装器会先存 Skiff-backup-DATE.json；Python 脚本不转换，须先在 Editor 备份</span></div>
+          <div class="kv"><b>浏览器安装</b><span>Chrome 或 Edge 打开 Skiff installer，USB 连接 FM-1，按提示走，约两分钟</span></div>
+          <div class="kv"><b>Python 安装</b><span>pip install mido python-rtmidi；python tools/fm1_install.py skiff-2.7.fwsc</span></div>
+          <div class="kv"><b>别断电</b><span>安装中断可能进 update 或 boot 模式；按项目文档恢复，必要时用外部工具</span></div>
+          <div class="kv"><b>回退</b><span>同一安装器可回官方 V15 或 V16，取决于刷机前的启动区；1.x 读不了 2.0 存档</span></div>
+          <div class="kv"><b>新 flash 芯片</b><span>UC25HQ80 需要 Skiff 2.2 以上，否则关机丢存档且拒绝升级</span></div>
+          <div class="kv"><b>先在浏览器试</b><span>Skiff / Felucca / SLOOP 都有浏览器版，不刷机也能判断手感</span></div>
+          <div class="kv"><b>升级 2.5 起</b><span>手动设一次 CPU 2 CORES；若显示 CORE 2 FAILED 则留在 8 声部</span></div>
+        </div>
+        <div class="panel card">
+          <h3>音阶与和弦公式</h3>
+          <div class="kv"><b>大调音阶</b><span>全 全 半 全 全 全 半（1 2 3 4 5 6 7 1）</span></div>
+          <div class="kv"><b>自然小调</b><span>全 半 全 全 半 全 全（6 7 1 2 3 4 5 6）</span></div>
+          <div class="kv"><b>大三和弦</b><span>根音 + 大三度 + 纯五度，如 C-E-G</span></div>
+          <div class="kv"><b>小三和弦</b><span>根音 + 小三度 + 纯五度，如 A-C-E</span></div>
+          <div class="kv"><b>属七和弦</b><span>根音 + 大三 + 纯五 + 小七，如 G7 = G-B-D-F</span></div>
+          <div class="kv"><b>流行万能</b><span>vi - IV - I - V = Am - F - C - G</span></div>
+          <div class="kv"><b>五声音阶</b><span>C - D - E - G - A，没有半音，怎么弹都不太难听</span></div>
+          <div class="kv"><b>练法</b><span>慢速 60–80 BPM，先弹对再弹快；先单音再和弦</span></div>
+        </div>
+        <div class="panel card">
+          <h3>会响的小键盘</h3>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+            <select id="scaleSel"><option value="C">C 大调</option><option value="G">G 大调</option><option value="A">A 小调</option><option value="P">C 五声</option><option value="B">蓝调音阶</option></select>
+            <button class="btn" id="clearHi">清除高亮</button>
+          </div>
+          <div class="keyboard-shell"><div class="keys" id="keys"></div></div>
+          <div class="chord-row" id="chords"></div>
+          <div class="footnote">点琴键或和弦按钮即可发声（Web Audio 正弦波，模拟 FM 的纯音起点）。高亮只标出一个八度内的音。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-log">
+      <div class="section-head"><div><h2>玩家记录</h2><p>所有数据只存在本机浏览器。换设备用右上角导出 / 导入。</p></div><button class="btn" id="btnExport2">导出 Markdown</button></div>
+      <div class="panel card" style="padding:0;overflow:auto">
+        <table class="mini-table"><thead><tr><th>天</th><th>主题</th><th>阶段</th><th>完成</th><th>手感</th><th>笔记</th><th></th></tr></thead><tbody id="logBody"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PHASES=[
+  {name:"Skiff 安全与界面",range:"Day 1–10"},
+  {name:"声音与振荡器",range:"Day 11–20"},
+  {name:"滤波器",range:"Day 21–30"},
+  {name:"包络 ADSR",range:"Day 31–40"},
+  {name:"LFO 与调制",range:"Day 41–50"},
+  {name:"FM 合成",range:"Day 51–60"},
+  {name:"采样与物理引擎",range:"Day 61–70"},
+  {name:"经典音色配方",range:"Day 71–80"},
+  {name:"效果与表现",range:"Day 81–90"},
+  {name:"整曲·固件·交卷",range:"Day 91–100"}
+];
+
+const DATA=[
+["确认版本","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 合成器=声源→塑形→调制→效果，Skiff 每轨一条这样的链","动手|4′ 看首页版本号与 CPU 设置","变体|2′ 切换六轨各听一次默认音色","存档|1′ 写一句：今天学会了什么"],
+["先备份","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 音色、Pattern、工程是三种不同存档","动手|4′ 在 Skiff Editor 做 Backup，存 Skiff-backup-DATE.json","变体|2′ 把备份复制到第二个位置（网盘/U 盘）","存档|1′ 存音色/Pattern 并命名"],
+["看懂一页参数","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 屏幕画什么，旋钮就控什么","动手|4′ 进任一音色编辑页，逐个拧旋钮并读屏","变体|2′ 只拧一个旋钮，记下它叫什么","存档|1′ 记一个最有用的参数值"],
+["MENU 地图","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 长按 HOME 看按键地图，松开进 MENU","动手|4′ 走一遍 MENU 每个一级菜单","变体|2′ 找到 SAVE 与 SYSTEM 的位置","存档|1′ 写下明天想试的一件事"],
+["轨道与引擎","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 一轨 = 一个引擎 + 一套音序","动手|4′ 给轨 1 换三个不同引擎","变体|2′ 留下最喜欢的那个","存档|1′ 给今天手感打分"],
+["出厂音色巡礼","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 先听别人怎么做，再自己做","动手|4′ 连续试听 15 个出厂音色","变体|2′ 标出 3 个你想学会的","存档|1′ 写一句：今天学会了什么"],
+["步进入门","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 16 步 = 一小节 16 分音符","动手|4′ 在轨 1 点亮 1/5/9/13 步","变体|2′ 改成 1/4/7/11/13 听反拍感","存档|1′ 存音色/Pattern 并命名"],
+["第一次参数锁","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 参数锁 = 让某一步单独改参数","动手|4′ 给一个步单独锁一个更亮的值","变体|2′ 锁两个不同步，听差异","存档|1′ 记一个最有用的参数值"],
+["保存与读回","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 不存 = 没做","动手|4′ SAVE › PATTERNS 存今天的 Pattern","变体|2′ 读回刚存的 Pattern 验证","存档|1′ 写下明天想试的一件事"],
+["第一阶段验收","热身|1′ 开机，听一遍昨天存的 Pattern","原理|2′ 能安全进出、能存、能回退就过关","动手|4′ 不看笔记：换引擎→点 8 步→锁参数→保存","变体|2′ 再做一次备份并命名 WEEK1","存档|1′ 阶段验收：备份并写阶段小结"],
+["声音三要素","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 音高=频率，响度=振幅，音色=泛音结构","动手|4′ 同一音弹最低到最高八度","变体|2′ 只改音量不改音高，体会两者独立","存档|1′ 写一句：今天学会了什么"],
+["正弦波","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 正弦波没有泛音，最“干净”","动手|4′ 找到最接近正弦的音色并弹旋律","变体|2′ 对比任意出厂 Lead，说出差别","存档|1′ 存音色/Pattern 并命名"],
+["锯齿波","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 锯齿含全部谐波，最亮最“嗡”","动手|4′ 找/做一个锯齿感的音色","变体|2′ 加低八度弹，听贝斯潜力","存档|1′ 记一个最有用的参数值"],
+["方波与脉宽","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 方波只有奇次谐波，空心感；脉宽改变鼻音","动手|4′ 找方波/脉冲音色，拧脉宽（若该引擎有）","变体|2′ 对比锯齿与方波同一乐句","存档|1′ 写下明天想试的一件事"],
+["三角波","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 三角波泛音少而弱，介于正弦与方波","动手|4′ 找一个柔和音色当三角参照","变体|2′ 用它弹一段慢旋律","存档|1′ 给今天手感打分"],
+["噪声","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 噪声 = 所有频率随机，做打击与风声的原料","动手|4′ 找到噪声源或噪声类鼓音","变体|2′ 只用噪声做一个 hi-hat 节奏","存档|1′ 写一句：今天学会了什么"],
+["八度与调音","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 12 半音=1 八度；微调制造“厚”","动手|4′ 改一个音色的八度/粗调","变体|2′ 微调一点点，听拍频抖动","存档|1′ 存音色/Pattern 并命名"],
+["双振荡与失谐","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 两个略失谐的振荡器 = 合唱般的厚度","动手|4′ 找有双振荡/detune 的引擎，拉失谐","变体|2′ 从 0 慢慢加，找最好听的点","存档|1′ 记一个最有用的参数值"],
+["波形听辨","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 能闭眼说出波形，才算入门","动手|4′ 随机切 5 个音色，猜主要波形","变体|2′ 把猜错的那个记下原因","存档|1′ 写下明天想试的一件事"],
+["振荡器验收","热身|1′ 弹 C 音 30 秒，只听音色本身","原理|2′ 从零做一个“只有振荡器”的音色","动手|4′ 初始化一个音色，只调波形/八度/失谐","变体|2′ 保存为 OSC-01","存档|1′ 阶段验收：备份并写阶段小结"],
+["减法合成","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 先要丰富的波形，再用滤波器“雕”掉","动手|4′ 锯齿音色上拧截止 Cutoff","变体|2′ 找“刚好不闷”的位置","存档|1′ 写一句：今天学会了什么"],
+["低通 LP","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 低通保留低频，最常用","动手|4′ 全程用 LP 把一条贝斯从闷拧到亮","变体|2′ 截止固定在中间，弹高低音对比","存档|1′ 存音色/Pattern 并命名"],
+["共振 Resonance","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 共振在截止处加峰，出“哇”声","动手|4′ 截止中间，共振从 0 拉到高","变体|2′ 边拉共振边扫截止","存档|1′ 记一个最有用的参数值"],
+["高通 HP","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 高通砍低频，让声音变薄让位","动手|4′ 给 Pad 加 HP，砍掉低频浑浊","变体|2′ 同一音色 LP/HP 来回切","存档|1′ 写下明天想试的一件事"],
+["带通 BP","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 带通只留中间一段，像电话声","动手|4′ 用 BP 扫过人声般的范围","变体|2′ BP + 高共振做“说话”感","存档|1′ 给今天手感打分"],
+["滤波参数锁","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 节奏感很多来自截止变化","动手|4′ 给 16 步逐步锁不同截止值","变体|2′ 做一个截止逐步上升的 build-up","存档|1′ 写一句：今天学会了什么"],
+["键盘跟踪","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 高音更亮更自然，靠键盘跟踪","动手|4′ 若有 KeyTrack，开关对比高低音","变体|2′ 不开时手动补偿一次","存档|1′ 存音色/Pattern 并命名"],
+["滤波与音色家族","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 暗=温暖，亮=侵略","动手|4′ 同一 Pattern 做暗版和亮版","变体|2′ 选一个用于副歌","存档|1′ 记一个最有用的参数值"],
+["滤波听辨","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 听出截止高低和共振多少","动手|4′ 听 5 个出厂音色估截止位置","变体|2′ 对一个音色复刻它的亮度","存档|1′ 写下明天想试的一件事"],
+["滤波器验收","热身|1′ 拧截止从全关到全开，听亮度变化","原理|2′ 做出经典“酸”贝斯雏形","动手|4′ 锯齿 + LP + 高共振 + 截止参数锁","变体|2′ 保存为 FLT-01","存档|1′ 阶段验收：备份并写阶段小结"],
+["什么是包络","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ 包络 = 参数随时间的形状","动手|4′ 把 Attack 拉满再拉到 0","变体|2′ Release 拉满再拉到 0","存档|1′ 写一句：今天学会了什么"],
+["Attack 起音","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ A 短=打击感，A 长=渐入","动手|4′ 做一个 A=0 和一个 A 很长的版本","变体|2′ 找 Pad 舒服的 A 值","存档|1′ 存音色/Pattern 并命名"],
+["Decay 衰减","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ D 决定冲击后多快落下","动手|4′ S=0 时只调 D，做出 pluck","变体|2′ D 极短 vs 中等对比","存档|1′ 记一个最有用的参数值"],
+["Sustain 持续","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ S 是按住时的电平，不是时间","动手|4′ S 从 0 到满，按住长音听","变体|2′ S=0 与 S 满各弹一段","存档|1′ 写下明天想试的一件事"],
+["Release 释放","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ R 决定松手后的尾巴","动手|4′ R 短做断奏，R 长做氛围","变体|2′ 配合混响听 R 的作用","存档|1′ 给今天手感打分"],
+["Pluck 配方","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ A0 + D短 + S0 + R短","动手|4′ 做一个拨弦音色","变体|2′ D 稍长做马林巴感","存档|1′ 写一句：今天学会了什么"],
+["Pad 配方","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ A长 + S高 + R长","动手|4′ 做一个慢起慢落的 Pad","变体|2′ 在 Pad 上铺 4 个长和弦","存档|1′ 存音色/Pattern 并命名"],
+["滤波包络","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ 包络打到截止，比打到音量更有表情","动手|4′ 若有滤波包络，加量做“哇”起音","变体|2′ 包络量正负对比","存档|1′ 记一个最有用的参数值"],
+["画包络","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ Skiff 可边弹边看包络形状","动手|4′ 看屏幕上包络图，与听感对应","变体|2′ 闭眼调，再睁眼核对","存档|1′ 写下明天想试的一件事"],
+["包络验收","热身|1′ 同一音色弹短音和长音各 4 下","原理|2′ 同一振荡器做 Pluck / Pad / Stab 三个","动手|4′ 三版各存一个音色","变体|2′ 保存为 ENV-01/02/03","存档|1′ 阶段验收：备份并写阶段小结"],
+["调制是什么","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 调制 = 用一个信号去自动拧另一个旋钮","动手|4′ 找到 LFO 或调制页","变体|2′ 把 LFO 指向音高，听颤音","存档|1′ 写一句：今天学会了什么"],
+["LFO 速率与深度","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 速率=多快，深度=多大","动手|4′ 颤音：慢深 vs 快浅","变体|2′ 找最像人声颤音的组合","存档|1′ 存音色/Pattern 并命名"],
+["LFO 到截止","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 扫截止 = wobble","动手|4′ LFO → Cutoff 做摇摆贝斯","变体|2′ 速率改成与节拍同步（若支持）","存档|1′ 记一个最有用的参数值"],
+["LFO 到音量","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 颤幅 Tremolo","动手|4′ LFO → 音量做抖动","变体|2′ 方波 LFO 做门控切片感","存档|1′ 写下明天想试的一件事"],
+["LFO 波形","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 正弦平滑，方波跳变，随机=S&H","动手|4′ 依次切 LFO 波形听同一目标","变体|2′ 随机 LFO 到截止做“电脑声”","存档|1′ 给今天手感打分"],
+["力度调制","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 弹得重=更亮更响才有表情","动手|4′ 若支持，力度 → 截止","变体|2′ 对比开关","存档|1′ 写一句：今天学会了什么"],
+["参数锁当调制","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 参数锁本身就是精确的逐步调制","动手|4′ 不用 LFO，只用参数锁做 wobble","变体|2′ 对比 LFO 版哪个更好用","存档|1′ 存音色/Pattern 并命名"],
+["FEEL 随机性","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ CHANCE/RATCHET/NUDGE 让音序活起来","动手|4′ 给 hi-hat 加 CHANCE","变体|2′ 给一步加 RATCHET","存档|1′ 记一个最有用的参数值"],
+["调制叠加","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 两个调制同时动才会“有生命”","动手|4′ LFO 慢扫截止 + 参数锁改音高","变体|2′ 去掉一个听少了什么","存档|1′ 写下明天想试的一件事"],
+["调制验收","热身|1′ 回放昨天的调制音色，说出它在动什么","原理|2′ 做一个“不碰也会动”的音色","动手|4′ 保存为 MOD-01","变体|2′ 用它写 4 小节 loop","存档|1′ 阶段验收：备份并写阶段小结"],
+["FM 是什么","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 一个振荡器去调另一个的频率，产生新泛音","动手|4′ 进 FM6，只听载波","变体|2′ 加一点调制量听金属感出现","存档|1′ 写一句：今天学会了什么"],
+["载波与调制器","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 载波=你听到的，调制器=改变音色的","动手|4′ 找到算法图，标出谁是载波","变体|2′ 关掉调制器听回正弦","存档|1′ 存音色/Pattern 并命名"],
+["频率比","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 整数比=和谐（钟、电钢），非整数=金属/噪","动手|4′ 调制器比例 1、2、3 依次听","变体|2′ 试 1.41 这类非整数","存档|1′ 记一个最有用的参数值"],
+["调制量","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 调制量越大，泛音越多越亮","动手|4′ 从 0 推到满，听亮度","变体|2′ 找“电钢”区间","存档|1′ 写下明天想试的一件事"],
+["调制器包络","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 调制器的包络=音色随时间变亮/变暗","动手|4′ 调制器 D 短 → 打击性金属起音","变体|2′ 做一个 FM 钟声","存档|1′ 给今天手感打分"],
+["算法","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 32 种算法 = 六个算子的连接方式","动手|4′ 切 5 种算法听同一设置","变体|2′ 选一个并联多的做风琴感","存档|1′ 写一句：今天学会了什么"],
+["反馈","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 反馈让算子自调制，近锯齿/噪","动手|4′ 加反馈量","变体|2′ 用反馈做粗糙 lead","存档|1′ 存音色/Pattern 并命名"],
+["FM 贝斯","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ FM 擅长有冲击的低音","动手|4′ 比例 1:1、调制量随包络快速下落","变体|2′ 加参数锁做变化","存档|1′ 记一个最有用的参数值"],
+["FM 电钢","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 经典 80 年代电钢 = 1:1 + 高比率轻调制","动手|4′ 复刻一个电钢感音色","变体|2′ 弹 Cmaj7-Am7 听它","存档|1′ 写下明天想试的一件事"],
+["FM 验收","热身|1′ 切到 FM6 弹一个低音和一个高音","原理|2′ 做钟声 / 贝斯 / 电钢三选二","动手|4′ 保存为 FM-01、FM-02","变体|2′ 写一段 FM 为主的 8 小节","存档|1′ 阶段验收：备份并写阶段小结"],
+["引擎全景","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 不同引擎 = 不同的“声源原理”","动手|4′ 列出 Skiff 所有引擎各一句话","变体|2′ 标出 3 个还没用过的","存档|1′ 写一句：今天学会了什么"],
+["SAMPLE","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 采样=录好的声音再塑形","动手|4′ 载入/选一个采样，调起点与音高","变体|2′ 加滤波包络塑形","存档|1′ 存音色/Pattern 并命名"],
+["SLICE","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 切片=把一段 loop 切开重排","动手|4′ 用 SLICE 把鼓 loop 切成步","变体|2′ 重排切片顺序","存档|1′ 记一个最有用的参数值"],
+["PHYS 物理建模","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 模拟真实物体：弦、管、板","动手|4′ 在 PHYS 改激励与衰减","变体|2′ 做一个木琴/拨弦","存档|1′ 写下明天想试的一件事"],
+["弦与共鸣","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 阻尼决定余音","动手|4′ 同一音高改阻尼听长短","变体|2′ 用它弹琶音","存档|1′ 给今天手感打分"],
+["鼓合成","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 底鼓=正弦 + 快速音高包络","动手|4′ 用合成方式做一个底鼓","变体|2′ 做一个军鼓（噪声+音调）","存档|1′ 写一句：今天学会了什么"],
+["Hi-hat 与打击","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 高通噪声 + 极短包络","动手|4′ 做闭镲与开镲","变体|2′ 用 CHANCE 让镲有呼吸","存档|1′ 存音色/Pattern 并命名"],
+["引擎混搭","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 一首曲子用多种引擎才丰富","动手|4′ 六轨分配：鼓/贝斯/和弦/lead/pad/fx","变体|2′ 检查每轨是否不同引擎","存档|1′ 记一个最有用的参数值"],
+["复刻挑战","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 听一个出厂音色，用另一个引擎复刻","动手|4′ 选一个目标，限时复刻","变体|2′ 对比差距写一句话","存档|1′ 写下明天想试的一件事"],
+["引擎验收","热身|1′ 在三个不同引擎上各弹一下 C","原理|2′ 用至少 4 种引擎完成一个 loop","动手|4′ 保存为 ENG-01","变体|2′ 备份一次","存档|1′ 阶段验收：备份并写阶段小结"],
+["Sub Bass","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 只要基频，正弦/三角，低通","动手|4′ 做一个干净 sub","变体|2′ 和底鼓错开节奏","存档|1′ 写一句：今天学会了什么"],
+["Reese Bass","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 双锯齿失谐 + 低通 + 慢调制","动手|4′ 做 Reese","变体|2′ LFO 慢扫截止","存档|1′ 存音色/Pattern 并命名"],
+["Acid","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 锯齿/方波 + 高共振 + 截止锁","动手|4′ 升级 FLT-01","变体|2′ 加滑音或 ratchet","存档|1′ 记一个最有用的参数值"],
+["Supersaw Lead","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 多锯齿重失谐，明亮宽","动手|4′ 做主旋律 lead","变体|2′ 加延迟","存档|1′ 写下明天想试的一件事"],
+["Pluck Lead","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 短包络 + 适度滤波包络","动手|4′ 做琶音用 pluck","变体|2′ 64 步写一段琶音","存档|1′ 给今天手感打分"],
+["温暖 Pad","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 慢 A、长 R、低通、微失谐","动手|4′ 升级 ENV Pad","变体|2′ 加混响与慢 LFO","存档|1′ 写一句：今天学会了什么"],
+["Stab 和弦","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 短而厚，舞曲常用","动手|4′ 做一个和弦 stab","变体|2′ 反拍放置","存档|1′ 存音色/Pattern 并命名"],
+["FX 音效","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 噪声扫频 = riser","动手|4′ 做一个 4 小节上升 riser","变体|2′ 做一个下降 impact","存档|1′ 记一个最有用的参数值"],
+["音色设计速通","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 10 分钟从零出一个可用音色","动手|4′ 初始化 → 自选目标 → 完成","变体|2′ 打分并说出最满意的参数","存档|1′ 写下明天想试的一件事"],
+["配方验收","热身|1′ 回放昨天做的音色，打一个 1–5 分","原理|2′ 你的个人音色库","动手|4′ 整理 8 个自制音色并命名","变体|2′ 导出备份","存档|1′ 阶段验收：备份并写阶段小结"],
+["信号链顺序","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 先塑形再效果，顺序改变结果","动手|4′ FX › FILTER / INSERT 逐个开","变体|2′ 改一个效果顺序/位置听差别","存档|1′ 写一句：今天学会了什么"],
+["Delay","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 延迟时间与拍子同步才不乱","动手|4′ 给 lead 加 1/8 或 3/16 延迟","变体|2′ 反馈量从低到高","存档|1′ 存音色/Pattern 并命名"],
+["Reverb","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 混响 = 空间；太多会糊","动手|4′ 给 Pad 大混响，鼓小混响","变体|2′ 发送量对比","存档|1′ 记一个最有用的参数值"],
+["发送与插入","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 插入只作用一轨，发送多轨共享","动手|4′ 两轨送同一混响","变体|2′ 对比插入与发送","存档|1′ 写下明天想试的一件事"],
+["MIXER 平衡","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 先平衡音量，再谈效果","动手|4′ 六轨推子从 0 重新平衡","变体|2′ 以底鼓为基准","存档|1′ 给今天手感打分"],
+["Mute 演奏","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 静音/取消静音就是编曲","动手|4′ 黑键 mute 演出 8 小节变化","变体|2′ 录下来听","存档|1′ 写一句：今天学会了什么"],
+["PERFORM","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 场景与 throw 是现场武器","动手|4′ 设一个 PERFORM 场景","变体|2′ 做一次效果 throw","存档|1′ 存音色/Pattern 并命名"],
+["参数锁进阶","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 每小节都应有细微不同","动手|4′ 64 步里给第 4 小节锁变化","变体|2′ 加 NUDGE 做律动","存档|1′ 记一个最有用的参数值"],
+["动态与张力","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 张力 = 亮度 + 密度 + 音量一起上升","动手|4′ 做 8 小节 build-up","变体|2′ 做一个 drop","存档|1′ 写下明天想试的一件事"],
+["表现验收","热身|1′ 静音所有效果听干声 10 秒，再打开","原理|2′ 一段 32 小节现场即兴","动手|4′ 用 mute + PERFORM 完成","变体|2′ 保存并备份","存档|1′ 阶段验收：备份并写阶段小结"],
+["Pattern 池规划","热身|1′ 完整播放当前作品一次","原理|2′ A/B/C 段落 = 不同 Pattern","动手|4′ 规划 intro/verse/drop/outro","变体|2′ 各建一个 Pattern","存档|1′ 写一句：今天学会了什么"],
+["SONG 串联","热身|1′ 完整播放当前作品一次","原理|2′ SONG 把 Pattern 排成曲子","动手|4′ 在 SONG 排好顺序","变体|2′ 调整每段重复次数","存档|1′ 存音色/Pattern 并命名"],
+["过渡","热身|1′ 完整播放当前作品一次","原理|2′ 段落交界要有变化信号","动手|4′ 给每个交界加 riser 或 fill","变体|2′ 检查是否突兀","存档|1′ 记一个最有用的参数值"],
+["混音检查","热身|1′ 完整播放当前作品一次","原理|2′ 低频清晰、主旋律在前","动手|4′ 逐轨 solo 检查","变体|2′ 修一个问题","存档|1′ 写下明天想试的一件事"],
+["固件地图","热身|1′ 完整播放当前作品一次","原理|2′ Skiff/Felucca/SLOOP/X0X/Groove OS/原厂各有用途","动手|4′ 读速查台固件对比","变体|2′ 写下你为什么留在 Skiff（或不）","存档|1′ 给今天手感打分"],
+["刷机演练","热身|1′ 完整播放当前作品一次","原理|2′ 流程熟悉才不慌","动手|4′ 备份 → 读安装步骤 → 确认回退路径","变体|2′ 先在浏览器版试新版本","存档|1′ 写一句：今天学会了什么"],
+["回退预案","热身|1′ 完整播放当前作品一次","原理|2′ 1.x 读不了 2.0 存档，回退必配旧备份","动手|4′ 写一份自己的回退清单","变体|2′ 核对备份文件可打开","存档|1′ 存音色/Pattern 并命名"],
+["作品打磨","热身|1′ 完整播放当前作品一次","原理|2′ 完成比完美重要","动手|4′ 修最刺耳的一处","变体|2′ 再听一遍整曲","存档|1′ 记一个最有用的参数值"],
+["录制作品","热身|1′ 完整播放当前作品一次","原理|2′ 录出来才算交卷","动手|4′ 录音/导出完整作品","变体|2′ 起个名字","存档|1′ 写下明天想试的一件事"],
+["100 天交卷","热身|1′ 完整播放当前作品一次","原理|2′ 回看第 1 天，你走了多远","动手|4′ 对比 Day 1 笔记与今天","变体|2′ 备份 FINAL，定下一个 100 天目标","存档|1′ 阶段验收：备份并写阶段小结"]
+];
+
+const TAGS=["热身","原理","动手","变体","存档"];
+const KEY="fm1_100day_v1";
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.start&&s.days)return s}catch(e){}return{start:todayStr(),fw:"Skiff",days:{}}}
+let state=load();
+let selected=currentDay(), filterPhase="all";
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1800)}
+function phaseOf(day){return Math.min(9,Math.floor((day-1)/10))}
+function currentDay(){const s=new Date(state.start+"T00:00:00");const n=new Date();n.setHours(0,0,0,0);return Math.max(1,Math.min(100,Math.floor((n-s)/86400000)+1))}
+function entry(d){if(!state.days[d])state.days[d]={tasks:[false,false,false,false,false],note:"",rating:0,ts:""};return state.days[d]}
+function tasksOf(d){return DATA[d-1].slice(1)}
+function doneCount(d){const e=state.days[d];return e?e.tasks.filter(Boolean).length:0}
+
+function renderNav(){
+  const pl=document.getElementById("phaseList");
+  pl.innerHTML="<h3>十个阶段</h3>"+PHASES.map((p,i)=>'<button class="phase-btn" data-day="'+ (i*10+1) +'"><span>'+p.name+'</span><span class="rng">'+p.range+'</span></button>').join("");
+  pl.querySelectorAll(".phase-btn").forEach(b=>b.onclick=()=>{selected=+b.dataset.day;renderDay();renderGrid();show("today");window.scrollTo({top:0,behavior:"smooth"})});
+}
+function show(v){document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("on",n.dataset.view===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="view-"+v))}
+function renderStats(){
+  const cd=currentDay();document.getElementById("statDay").textContent=cd;
+  document.getElementById("barDay").style.width=(cd*1)+"%";
+  let total=0;for(const k in state.days)total+=state.days[k].tasks.filter(Boolean).length;
+  document.getElementById("statTasks").textContent=total;
+  document.getElementById("barTasks").style.width=(total/5)+"%";
+  let streak=0;for(let d=cd;d>=1;d--){if(doneCount(d)===5)streak++;else break}
+  document.getElementById("statStreak").textContent=streak;
+  document.getElementById("barStreak").style.width=Math.min(100,streak*10)+"%";
+  const p=PHASES[phaseOf(cd)];document.getElementById("statPhase").textContent=p.name;document.getElementById("statPhaseRange").textContent=p.range;
+  document.getElementById("todaySub").textContent="今天是第 "+cd+" 天 · 勾选即自动保存 · 起始日 "+state.start;
+  document.getElementById("startDate").value=state.start;
+  document.getElementById("fwVer").value=state.fw||"";
+}
+function renderDay(){
+  const d=selected,row=DATA[d-1],p=PHASES[phaseOf(d)],e=entry(d);
+  document.getElementById("dayPill").textContent="DAY "+String(d).padStart(3,"0")+(d!==currentDay()?(d<currentDay()?" · 回看":" · 预习"):" · 今天");
+  document.getElementById("dayTitle").textContent=row[0];
+  document.getElementById("dayMeta").textContent="阶段："+p.name+" · "+p.range+" · "+tasksOf(d).length+" 项小任务";
+  const list=document.getElementById("taskList");
+  list.innerHTML=tasksOf(d).map((t,i)=>{const cut=t.indexOf("|"),tag=t.slice(0,cut),txt=t.slice(cut+1);return '<label class="task '+(e.tasks[i]?"done":"")+'"><input type="checkbox" data-i="'+i+'" '+(e.tasks[i]?"checked":"")+'><div class="task-body"><span class="task-tag t-'+tag+'">'+tag+'</span><span class="task-text">'+txt+'</span></div></label>'}).join("");
+  list.querySelectorAll("input").forEach(cb=>cb.onchange=()=>{const en=entry(d);en.tasks[+cb.dataset.i]=cb.checked;en.ts=new Date().toISOString();save();renderDay();renderStats();renderRadar();renderWeek();renderGrid();renderLog()});
+  document.getElementById("note").value=e.note||"";
+  const rb=document.getElementById("rateBox");
+  rb.innerHTML=[1,2,3,4,5].map(n=>'<button class="rate-btn '+(n<=(e.rating||0)?"on":"")+'" data-n="'+n+'">'+n+'</button>').join("");
+  rb.querySelectorAll("button").forEach(b=>b.onclick=()=>{const en=entry(d);en.rating=en.rating===+b.dataset.n?0:+b.dataset.n;en.ts=new Date().toISOString();save();renderDay();renderLog();toast("手感已记录")});
+}
+function renderRadar(){
+  const total={},done={};TAGS.forEach(t=>{total[t]=0;done[t]=0});
+  for(let d=1;d<=100;d++)tasksOf(d).forEach(t=>{const tag=t.split("|")[0];total[tag]++;if(doneCount(d)&&entry(d).tasks[tasksOf(d).indexOf(t)])done[tag]++});
+  const ratios=TAGS.map(t=>total[t]?done[t]/total[t]:0);
+  const cx=130,cy=118,r=82,n=5,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
+  let svg="";
+  [.25,.5,.75,1].forEach(v=>{svg+='<polygon points="'+TAGS.map((_,i)=>pt(i,v).join(",")).join(" ")+'" fill="none" stroke="#e5e8ef" stroke-width="1"/>'});
+  TAGS.forEach((_,i)=>{const q=pt(i,1);svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#e5e8ef" stroke-width="1"/>'});
+  svg+='<polygon points="'+ratios.map((v,i)=>pt(i,Math.max(.02,v)).join(",")).join(" ")+'" fill="rgba(59,91,219,.18)" stroke="#3b5bdb" stroke-width="2"/>';
+  TAGS.forEach((t,i)=>{const q=pt(i,1.22);svg+='<text x="'+q[0]+'" y="'+q[1]+'" text-anchor="middle" font-size="11" fill="#6b7280" font-family="-apple-system,sans-serif">'+t+'</text>'});
+  document.getElementById("radar").innerHTML=svg;
+  document.getElementById("radarLegend").innerHTML=TAGS.map((t,i)=>'<span><i style="background:'+[ "#0f8a70","#3b6fd4","#d97706","#7c4dbd","#334155"][i]+'"></i>'+t+" "+Math.round(ratios[i]*100)+"%</span>").join("");
+}
+function renderWeek(){
+  const cd=currentDay(),arr=[];
+  for(let d=Math.max(1,cd-9);d<=cd;d++)arr.push(d);
+  document.getElementById("week").innerHTML=arr.map(d=>{const v=doneCount(d)/5;return '<div title="Day '+d+' '+Math.round(v*100)+'%" style="height:'+Math.max(4,v*64)+'px;background:'+(v===1?"#3b5bdb":v>0?"#9db0ec":"#e8ebf1")+'"><span>'+d+'</span></div>'}).join("");
+}
+function renderGrid(){
+  const g=document.getElementById("dayGrid");
+  g.innerHTML=DATA.map((r,i)=>{const d=i+1;if(filterPhase!=="all"&&phaseOf(d)!==filterPhase)return "";const c=doneCount(d);return '<button class="day-card '+(d===selected?"cur":"")+'"><div class="n">DAY '+String(d).padStart(3,"0")+'</div><div class="t">'+r[0]+'</div><div class="p"><span>'+PHASES[phaseOf(d)].name+'</span><span><i class="dot '+(c===5?"ok":c>0?"part":"")+'"></i> '+c+'/5</span></div></button>'}).join("");
+  g.querySelectorAll(".day-card").forEach((b,i)=>b.onclick=()=>{selected=filterPhase==="all"?i+1:filterPhase*10+i+1;renderDay();renderGrid();show("today");window.scrollTo({top:0,behavior:"smooth"})});
+}
+function renderLog(){
+  const b=document.getElementById("logBody");const out=[];
+  for(let d=1;d<=100;d++){const e=state.days[d];if(!e||(!e.note&&!e.rating&&!e.tasks.some(Boolean)))continue;const c=doneCount(d);out.push("<tr><td>"+d+"</td><td><b>"+DATA[d-1][0]+"</b></td><td>"+PHASES[phaseOf(d)].name+"</td><td>"+c+"/5<div class='progress-mini'><i style='width:"+(c*20)+"%'></i></div></td><td>"+(e.rating||"-")+"/5</td><td>"+(e.note||"-").replace(/</g,"&lt;").slice(0,80)+"</td><td><button class='clicklink' data-d='"+d+"'>打开</button></td></tr>")}
+  b.innerHTML=out.length?out.join(""):"<tr><td colspan='7' style='color:#9aa3b2'>还没有记录。去今日任务里勾几项、写两句。</td></tr>";
+  b.querySelectorAll(".clicklink").forEach(x=>x.onclick=()=>{selected=+x.dataset.d;renderDay();renderGrid();show("today");window.scrollTo({top:0,behavior:"smooth"})});
+}
+function renderAll(){renderNav();renderStats();renderDay();renderRadar();renderWeek();renderGrid();renderLog()}
+
+document.querySelectorAll(".nav-item").forEach(n=>n.onclick=()=>show(n.dataset.view));
+document.getElementById("startDate").onchange=e=>{if(e.target.value){state.start=e.target.value;save();selected=currentDay();renderAll();toast("起始日已更新")}};
+document.getElementById("fwVer").oninput=e=>{state.fw=e.target.value;save()};
+document.getElementById("btnJump").onclick=()=>{selected=currentDay();renderDay();renderGrid();toast("已跳到第 "+selected+" 天")};
+document.getElementById("btnAllDone").onclick=()=>{const e=entry(selected);e.tasks=[true,true,true,true,true];e.ts=new Date().toISOString();save();renderDay();renderStats();renderRadar();renderWeek();renderGrid();renderLog();toast("第 "+selected+" 天完成")};
+document.getElementById("note").oninput=e=>{const en=entry(selected);en.note=e.target.value;en.ts=new Date().toISOString();save();renderLog()};
+const filter=document.getElementById("filter");
+PHASES.forEach((p,i)=>{const b=document.createElement("button");b.className="chip";b.dataset.p=i;b.textContent=p.name;filter.appendChild(b)});
+filter.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filterPhase=b.dataset.p==="all"?"all":+b.dataset.p;filter.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));renderGrid()});
+function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fm1-100day-record.json";a.click();URL.revokeObjectURL(a.href);toast("记录已导出")}
+function exportMD(){let s="# FM-1 · Skiff 100 天玩家记录\n\n起始日："+state.start+"\n当前系统："+(state.fw||"Skiff")+"\n\n";let done=0;for(let d=1;d<=100;d++)if(doneCount(d)===5)done++;s+="完成天数："+done+" / 100\n\n| 天 | 主题 | 完成 | 手感 | 笔记 |\n|---|---|---|---|---|\n";for(let d=1;d<=100;d++){const e=state.days[d];if(!e||(!e.note&&!e.rating&&!e.tasks.some(Boolean)))continue;s+="| "+d+" | "+DATA[d-1][0]+" | "+doneCount(d)+"/5 | "+(e.rating||"-")+" | "+(e.note||"").replace(/\|/g,"/").replace(/\n/g," ")+" |\n"}const blob=new Blob([s],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fm1-100day-record.md";a.click();URL.revokeObjectURL(a.href);toast("Markdown 已导出")}
+document.getElementById("btnExport").onclick=exportJSON;
+document.getElementById("btnExport2").onclick=exportMD;
+document.getElementById("btnImport").onclick=()=>document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.start||!o.days)throw 0;state=o;save();selected=currentDay();renderAll();toast("记录已导入")}catch(err){toast("文件格式不对")}};r.readAsText(f)};
+document.getElementById("btnReset").onclick=()=>{if(!confirm("清空所有打卡与笔记？此操作不可撤销。"))return;state={start:todayStr(),fw:"Skiff",days:{}};save();selected=1;renderAll();toast("已重置")};
+
+const NOTES={C:261.63,"C#":277.18,D:293.66,"D#":311.13,E:329.63,F:349.23,"F#":369.99,G:392.00,"G#":415.30,A:440.00,"A#":466.16,B:493.88,"C5":523.25};
+let audioCtx;
+function tone(f,dur=.55){audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.16,audioCtx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur+.05)}
+const white=["C","D","E","F","G","A","B","C5"];
+const black=[["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]];
+const keys=document.getElementById("keys");
+white.forEach((n,i)=>{const k=document.createElement("div");k.className="wkey";k.style.left=(i*12.5)+"%";k.textContent=n;k.dataset.note=n;k.onclick=()=>tone(NOTES[n]);keys.appendChild(k)});
+black.forEach(([n,i])=>{const k=document.createElement("div");k.className="bkey";k.style.left=((i+1)*12.5-3.8)+"%";k.textContent=n;k.dataset.note=n;k.onclick=()=>tone(NOTES[n]);keys.appendChild(k)});
+const SCALES={C:["C","D","E","F","G","A","B","C5"],G:["G","A","B","C","D","E","F#","G"],A:["A","B","C","D","E","F","G","A"],P:["C","D","E","G","A","C5"],B:["C","D#","F","F#","G","A#","C5"]};
+document.getElementById("scaleSel").onchange=e=>{document.querySelectorAll(".keys div").forEach(k=>k.classList.remove("on"));SCALES[e.target.value].forEach(n=>{const k=keys.querySelector('[data-note="'+n+'"]');if(k)k.classList.add("on")})};
+document.getElementById("clearHi").onclick=()=>document.querySelectorAll(".keys div").forEach(k=>k.classList.remove("on"));
+const CHORDS={C:["C","E","G"],Am:["A","C","E"],F:["F","A","C"],G:["G","B","D"],G7:["G","B","D","F"],Cmaj7:["C","E","G","B"],Dm:["D","F","A"],Em:["E","G","B"]};
+const cw=document.getElementById("chords");Object.keys(CHORDS).forEach(name=>{const b=document.createElement("button");b.className="chord-btn";b.textContent=name;b.onclick=()=>CHORDS[name].forEach(n=>tone(NOTES[n],.9));cw.appendChild(b)});
+
+renderAll();
+</script>
+</body>
+</html>
