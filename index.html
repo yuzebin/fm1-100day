@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM-1 · Skiff 合成器 100 天</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1d2330; --muted:#6b7280;
+  --line:#e5e8ef; --accent:#3b5bdb; --accent-soft:#eef2ff;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;display:grid;place-items:center;padding:28px}
+.wrap{width:100%;max-width:520px}
+.head{margin-bottom:22px}
+.mark{width:46px;height:46px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:-.5px;font-size:15px;margin-bottom:14px}
+h1{margin:0 0 6px;font-size:24px;letter-spacing:-.6px}
+.head p{margin:0;color:var(--muted);font-size:13px}
+.entries{display:flex;flex-direction:column;gap:12px}
+.entry{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px;text-decoration:none;color:inherit;transition:transform .12s,border-color .12s}
+.entry:hover{transform:translateY(-2px);border-color:#b9c6f4}
+.entry .k{font-size:11px;font-weight:700;letter-spacing:.08em;color:#9aa3b2}
+.entry .t{font-size:17px;font-weight:700;margin:2px 0 4px}
+.entry .d{font-size:12px;color:var(--muted)}
+.entry.go{border-color:var(--accent);background:var(--accent-soft)}
+.entry.go .t{color:var(--accent)}
+.foot{margin-top:18px;font-size:11px;color:#9aa3b2;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="mark">FM1</div>
+    <h1>Skiff 合成器 100 天</h1>
+    <p>每天 10 分钟：热身 1′ · 原理 2′ · 动手 4′ · 变体 2′ · 存档 1′</p>
+  </div>
+  <div class="entries">
+    <a class="entry go" href="practice.html">
+      <div class="k">开始跟练</div>
+      <div class="t">今日练习 →</div>
+      <div class="d">一次一步，带倒计时，做完自动进下一步。默认停在第一个没做完的天。</div>
+    </a>
+    <a class="entry" href="fm1-100day.html">
+      <div class="k">进度与笔记</div>
+      <div class="t">打卡总览 →</div>
+      <div class="d">100 天全览、雷达图、台账、导出与导入记录。</div>
+    </a>
+  </div>
+  <p class="foot">进度存在本机浏览器里，两页共用同一份记录。</p>
+</div>
+</body>
+</html>

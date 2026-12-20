@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今日跟练 · FM-1 Skiff 100 天</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1d2330; --muted:#6b7280;
+  --line:#e5e8ef; --accent:#3b5bdb; --accent-soft:#eef2ff;
+  --theory:#3b6fd4; --harmony:#7c4dbd; --melody:#d97706; --rhythm:#0f8a70; --gear:#334155;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:-.5px;font-size:14px;flex:none;font-variant-numeric:tabular-nums}
+.brand h1{margin:0;font-size:17px;line-height:1.3}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn:hover{border-color:#c8cfdd;background:#fafbfc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#324ec2}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.big{padding:11px 18px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.layout{max-width:1100px;margin:0 auto;padding:22px 28px 60px;display:grid;grid-template-columns:264px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+
+.rail{position:sticky;top:86px;padding:16px 14px}
+.rail h2{margin:0 0 4px;font-size:12px;letter-spacing:.06em;color:#9aa3b2;font-weight:700}
+.rail ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.step-row{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;background:transparent;border-radius:11px;padding:9px 10px;text-align:left}
+.step-row:hover{background:#f7f8fb}
+.step-row.on{background:var(--accent-soft);border-color:#dbe3fb}
+.dot{width:17px;height:17px;border-radius:50%;border:1.5px solid #c8cfdd;flex:none;display:grid;place-items:center;font-size:11px;color:#fff;line-height:1}
+.step-row.done .dot{background:var(--rhythm);border-color:var(--rhythm)}
+.step-row.on .dot{border-color:var(--accent)}
+.step-row .tag{font-size:13px;font-weight:600;flex:1}
+.step-row.on .tag{color:var(--accent)}
+.step-row .min{font-size:11px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:4px;background:#eef0f4;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.rail .count{margin:6px 0 0;font-size:11px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+
+.stage{padding:26px 30px 24px;display:flex;flex-direction:column;gap:14px;min-height:430px}
+.pill{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px}
+.t-热身{background:#e5f6f1;color:var(--rhythm)}
+.t-原理{background:#eaf1ff;color:var(--theory)}
+.t-动手{background:#fff2df;color:var(--melody)}
+.t-变体{background:#f2eaff;color:var(--harmony)}
+.t-存档{background:#eceff4;color:var(--gear)}
+.body{margin:0;font-size:26px;line-height:1.45;letter-spacing:-.3px;font-weight:700;max-width:22em}
+.timer{font-size:60px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;line-height:1;color:var(--accent);margin:6px 0 2px}
+.timer.idle{color:#c3cad6}
+.timer.over{color:var(--melody);animation:flash .8s ease-in-out 3}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.25}}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.controls.sub{gap:2px;margin-top:-6px}
+.divider{height:1px;background:var(--line);margin-top:8px}
+.note-label{font-size:11px;font-weight:700;letter-spacing:.06em;color:#9aa3b2}
+textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13px;resize:vertical;min-height:64px;background:#fcfcfd}
+textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);background:#1d2330;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;padding:16px}
+  .rail{position:static}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:2px}
+  .step-row{flex:none;padding:7px 10px}
+  .step-row .min{display:none}
+  .stage{padding:20px;min-height:0}
+  .body{font-size:21px}
+  .timer{font-size:48px}
+  .topbar{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" id="dayMark">001</div>
+    <div>
+      <h1 id="dayTitle">—</h1>
+      <p id="dayMeta">—</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="prevDay" title="前一天">‹</button>
+    <button class="btn" id="nextDay" title="后一天">›</button>
+    <a class="btn" href="fm1-100day.html">打卡总览</a>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="rail panel">
+    <h2>今天 5 步</h2>
+    <ol id="steps"></ol>
+    <div class="bar"><i id="dayBar" style="width:0%"></i></div>
+    <p class="count" id="dayCount">0 / 5</p>
+  </aside>
+
+  <section class="stage panel">
+    <span class="pill" id="stepPill">—</span>
+    <h2 class="body" id="stepBody">—</h2>
+    <div class="timer idle" id="timer">00:00</div>
+    <div class="controls">
+      <button class="btn primary big" id="btnTimer">▶ 开始</button>
+      <button class="btn big" id="btnDone">✓ 完成 → 下一步</button>
+    </div>
+    <div class="controls sub">
+      <button class="btn ghost" id="btnSkip">跳过此步</button>
+      <button class="btn ghost" id="btnResetTimer">重置计时</button>
+    </div>
+    <div class="divider"></div>
+    <label class="note-label" for="note">笔记 · 自动保存</label>
+    <textarea id="note" rows="3" placeholder="记一个最有用的参数值 / 今天学会了什么…"></textarea>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PHASES=__PHASES_JSON__;
+const DATA=__DATA_JSON__;
+
+const KEY="fm1_100day_v1";
+const TAGS=["热身","原理","动手","变体","存档"];
+
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.start&&s.days)return s}catch(e){}return{start:todayStr(),fw:"Skiff",days:{}}}
+let state=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function entry(d){if(!state.days[d])state.days[d]={tasks:[false,false,false,false,false],note:"",rating:0,ts:""};return state.days[d]}
+function doneCount(d){const e=state.days[d];return e?e.tasks.filter(Boolean).length:0}
+function phaseOf(d){return Math.min(9,Math.floor((d-1)/10))}
+function nextDay(){for(let d=1;d<=100;d++)if(doneCount(d)<5)return d;return 100}
+function stepsOf(d){return DATA[d-1].slice(1).map((raw,i)=>{const m=raw.match(/^([^|]+)\|(\d+)′\s*([\s\S]*)$/);return m?{tag:m[1],secs:+m[2]*60,body:m[3]}:{tag:TAGS[i],secs:60,body:raw}})}
+
+let day=nextDay();
+let steps=stepsOf(day);
+let step=Math.max(0,entry(day).tasks.findIndex(v=>!v));
+let left=steps[step].secs;
+let running=false;
+let tick=null;
+let AC=null;
+
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),1600)}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+
+function beep(){try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type="sine";o.frequency.value=880;o.connect(g);g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.22,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+  o.start(t);o.stop(t+0.95);
+}catch(e){}}
+
+function stopTick(){if(tick){clearInterval(tick);tick=null}running=false}
+function resetTimer(){stopTick();left=steps[step].secs}
+function renderTimer(){
+  const el=$("timer");
+  el.textContent=fmt(left);
+  el.classList.toggle("idle",!running&&left===steps[step].secs);
+  el.classList.toggle("over",left===0);
+  $("btnTimer").textContent=running?"❚❚ 暂停":"▶ 开始";
+}
+function renderStep(){
+  const s=steps[step];
+  $("stepPill").textContent=s.tag+" · "+Math.round(s.secs/60)+" 分钟";
+  $("stepPill").className="pill t-"+s.tag;
+  $("stepBody").textContent=s.body;
+  $("btnDone").disabled=entry(day).tasks[step];
+  const e=entry(day);
+  $("note").value=e.note||"";
+  renderTimer();
+}
+function renderDay(){
+  steps=stepsOf(day);
+  $("dayMark").textContent=String(day).padStart(3,"0");
+  $("dayTitle").textContent="DAY "+String(day).padStart(3,"0")+" · "+DATA[day-1][0];
+  const p=PHASES[phaseOf(day)];
+  $("dayMeta").textContent="阶段："+p.name+" · "+p.range;
+  const e=entry(day),c=e.tasks.filter(Boolean).length;
+  $("dayBar").style.width=(c*20)+"%";
+  $("dayCount").textContent=c+" / 5";
+  $("prevDay").disabled=day<=1;
+  $("nextDay").disabled=day>=100;
+  $("steps").innerHTML=steps.map((s,i)=>'<li><button class="step-row '+(i===step?"on ":"")+(e.tasks[i]?"done":"")+'" data-i="'+i+'"><span class="dot">'+(e.tasks[i]?"✓":"")+'</span><span class="tag">'+s.tag+'</span><span class="min">'+Math.round(s.secs/60)+"′"+'</span></button></li>').join("");
+  $("steps").querySelectorAll(".step-row").forEach(b=>b.onclick=()=>{step=+b.dataset.i;resetTimer();renderAll()});
+}
+function renderAll(){renderDay();renderStep()}
+function goDay(d){day=Math.max(1,Math.min(100,d));step=Math.max(0,entry(day).tasks.findIndex(v=>!v));resetTimer();renderAll()}
+
+function completeStep(){
+  const e=entry(day);
+  if(!e.tasks[step]){e.tasks[step]=true;e.ts=new Date().toISOString();save()}
+  if(doneCount(day)===5){
+    resetTimer();renderAll();toast("第 "+day+" 天完成");
+    const from=day;
+    setTimeout(()=>{if(day===from&&day<100){goDay(day+1);toast("进入 DAY "+String(day).padStart(3,"0"))}},900);
+    return;
+  }
+  const nx=e.tasks.findIndex((v,i)=>!v);
+  step=nx<0?Math.min(4,step+1):nx;
+  resetTimer();renderAll();
+}
+function skipStep(){
+  const e=entry(day);
+  const nx=e.tasks.findIndex((v,i)=>i!==step&&!v);
+  if(nx>=0)step=nx;else step=(step+1)%5;
+  resetTimer();renderAll();
+}
+function toggleTimer(){
+  if(running){stopTick();renderTimer();return}
+  if(left===0)left=steps[step].secs;
+  if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  running=true;renderTimer();
+  tick=setInterval(()=>{
+    left--;
+    if(left<=0){left=0;stopTick();beep();toast("时间到 · 勾不勾你决定")}
+    renderTimer();
+  },1000);
+}
+
+$("btnTimer").onclick=toggleTimer;
+$("btnDone").onclick=completeStep;
+$("btnSkip").onclick=skipStep;
+$("btnResetTimer").onclick=()=>{resetTimer();renderTimer()};
+$("prevDay").onclick=()=>goDay(day-1);
+$("nextDay").onclick=()=>goDay(day+1);
+$("note").oninput=e=>{const en=entry(day);en.note=e.target.value;en.ts=new Date().toISOString();save()};
+
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="textarea"||tag==="input")return;
+  if(e.code==="Space"){e.preventDefault();toggleTimer()}
+  else if(e.key==="Enter"){e.preventDefault();completeStep()}
+  else if(e.key==="ArrowRight"){e.preventDefault();if(step<4){step++;resetTimer();renderAll()}}
+  else if(e.key==="ArrowLeft"){e.preventDefault();if(step>0){step--;resetTimer();renderAll()}}
+});
+
+renderAll();
+</script>
+</body>
+</html>

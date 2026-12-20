@@ -135,4 +135,12 @@ s=s.replace(/const DATA=\[[\s\S]*?\n\];\n\nconst TAGS=\[[^\]]*\];/,'const DATA=[
 s=s.replace(/\.t-(?:乐理|热身)\{[^}]*\}\n\.t-(?:和声|原理)\{[^}]*\}\n\.t-(?:旋律|动手)\{[^}]*\}\n\.t-(?:节奏|变体)\{[^}]*\}\n\.t-(?:Skiff|存档)\{[^}]*\}/,'.t-热身{background:#e5f6f1;color:var(--rhythm)}\n.t-原理{background:#eaf1ff;color:var(--theory)}\n.t-动手{background:#fff2df;color:var(--melody)}\n.t-变体{background:#f2eaff;color:var(--harmony)}\n.t-存档{background:#eceff4;color:var(--gear)}');
 s=s.replace(/<title>[^<]*<\/title>/,'<title>FM-1 · Skiff 合成器 100 天 · 每日 10 分钟</title>');
 fs.writeFileSync(F,s);
-console.log('ok',DATA.length);
+
+const TPL=path.join(__dirname,'templates','practice.html');
+const P=path.join(__dirname,'practice.html');
+const t=fs.readFileSync(TPL,'utf8')
+  .replace('__PHASES_JSON__',()=>JSON.stringify(PH.map(p=>({name:p[0],range:p[1]}))))
+  .replace('__DATA_JSON__',()=>JSON.stringify(DATA));
+fs.writeFileSync(P,t);
+
+console.log('ok',DATA.length,'→',path.basename(F),'+',path.basename(P));
