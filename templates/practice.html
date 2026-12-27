@@ -50,6 +50,7 @@ a{color:inherit}
 .bar{height:5px;border-radius:4px;background:#eef0f4;margin-top:14px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
 .rail .count{margin:6px 0 0;font-size:11px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+.sync{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--muted);min-height:1.5em}
 
 .stage{padding:26px 30px 24px;display:flex;flex-direction:column;gap:14px;min-height:430px}
 .pill{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px}
@@ -108,6 +109,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff}
     <ol id="steps"></ol>
     <div class="bar"><i id="dayBar" style="width:0%"></i></div>
     <p class="count" id="dayCount">0 / 5</p>
+    <p class="sync" id="syncStatus" aria-live="polite"></p>
   </aside>
 
   <section class="stage panel">
@@ -131,6 +133,10 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff}
 <div class="toast" id="toast"></div>
 
 <script>
+__CHECKIN_SYNC__
+</script>
+
+<script>
 const PHASES=__PHASES_JSON__;
 const DATA=__DATA_JSON__;
 
@@ -138,7 +144,8 @@ const KEY="fm1_100day_v1";
 const TAGS=["热身","原理","动手","变体","存档"];
 
 function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.start&&s.days)return s}catch(e){}return{start:todayStr(),fw:"Skiff",days:{}}}
+let noLocal=false;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.start&&s.days)return s}catch(e){}noLocal=true;return{start:todayStr(),fw:"Skiff",days:{}}}
 let state=load();
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function entry(d){if(!state.days[d])state.days[d]={tasks:[false,false,false,false,false],note:"",rating:0,ts:""};return state.days[d]}
@@ -184,8 +191,8 @@ function renderStep(){
   $("stepPill").className="pill t-"+s.tag;
   $("stepBody").textContent=s.body;
   $("btnDone").disabled=entry(day).tasks[step];
-  const e=entry(day);
-  $("note").value=e.note||"";
+  const e=entry(day),note=e.note||"";
+  if($("note").value!==note)$("note").value=note;
   renderTimer();
 }
 function renderDay(){
@@ -254,6 +261,14 @@ document.addEventListener("keydown",e=>{
 });
 
 renderAll();
+
+// 只读同步仓库打卡表（templates/checkin-sync.js，由 gen-synth.js 内联）：读到后并入本机进度。
+// 落地时用户还没动过 → 按合并后的进度重新定位到第一个没做完的天；已经动过 → 原地重绘，不把人拽走。
+FM1Checkin.sync({apply(table){
+  const r=FM1Checkin.merge(state,table,{fresh:noLocal});
+  if(r.changed){state=r.state;save();if(FM1Checkin.userTouched())renderAll();else goDay(nextDay())}
+  return r;
+}});
 </script>
 </body>
 </html>

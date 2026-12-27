@@ -2,6 +2,9 @@
 const fs=require('fs');
 const path=require('path');
 const F=path.join(__dirname,'fm1-100day.html');
+// 仓库打卡表只读同步的共享脚本：同一份源码，下面分别内联进 fm1-100day.html 和 practice.html
+const SYNC=fs.readFileSync(path.join(__dirname,'templates','checkin-sync.js'),'utf8').trim();
+if(/<\/script/i.test(SYNC))throw 'templates/checkin-sync.js 里不能出现 </script>';
 const PH=[
 ['Skiff 安全与界面','Day 1–10','开机，听一遍昨天存的 Pattern'],
 ['声音与振荡器','Day 11–20','弹 C 音 30 秒，只听音色本身'],
@@ -130,6 +133,12 @@ if(D.length!==100)throw 'len '+D.length;
 const ARCH=['写一句：今天学会了什么','存音色/Pattern 并命名','记一个最有用的参数值','写下明天想试的一件事','给今天手感打分'];
 const DATA=D.map((r,i)=>{const p=PH[Math.floor(i/10)];return [r[0],'热身|1′ '+p[2],'原理|2′ '+r[1],'动手|4′ '+r[2],'变体|2′ '+r[3],'存档|1′ '+(i%10===9?'阶段验收：备份并写阶段小结':ARCH[i%5])]});
 let s=fs.readFileSync(F,'utf8');
+{ // 把共享脚本写进 CHECKIN-SYNC 标记之间；标记丢了就报错，不要悄悄留下一份旧页面
+  const B='// CHECKIN-SYNC:BEGIN\n',E='\n// CHECKIN-SYNC:END';
+  const bi=s.indexOf(B),ei=bi<0?-1:s.indexOf(E,bi);
+  if(bi<0||ei<0)throw 'fm1-100day.html 缺少 CHECKIN-SYNC 标记';
+  s=s.slice(0,bi)+B+SYNC+E+s.slice(ei+E.length);
+}
 s=s.replace(/const PHASES=\[[\s\S]*?\n\];/,'const PHASES=[\n'+PH.map(p=>'  {name:'+JSON.stringify(p[0])+',range:'+JSON.stringify(p[1])+'}').join(',\n')+'\n];');
 s=s.replace(/const DATA=\[[\s\S]*?\n\];\n\nconst TAGS=\[[^\]]*\];/,'const DATA=[\n'+DATA.map(r=>JSON.stringify(r)).join(',\n')+'\n];\n\nconst TAGS=["热身","原理","动手","变体","存档"];');
 s=s.replace(/\.t-(?:乐理|热身)\{[^}]*\}\n\.t-(?:和声|原理)\{[^}]*\}\n\.t-(?:旋律|动手)\{[^}]*\}\n\.t-(?:节奏|变体)\{[^}]*\}\n\.t-(?:Skiff|存档)\{[^}]*\}/,'.t-热身{background:#e5f6f1;color:var(--rhythm)}\n.t-原理{background:#eaf1ff;color:var(--theory)}\n.t-动手{background:#fff2df;color:var(--melody)}\n.t-变体{background:#f2eaff;color:var(--harmony)}\n.t-存档{background:#eceff4;color:var(--gear)}');
@@ -138,9 +147,12 @@ fs.writeFileSync(F,s);
 
 const TPL=path.join(__dirname,'templates','practice.html');
 const P=path.join(__dirname,'practice.html');
-const t=fs.readFileSync(TPL,'utf8')
+const t=fs.readFileSync(TPL,'utf8');
+if(!t.includes('__CHECKIN_SYNC__'))throw 'templates/practice.html 缺少 __CHECKIN_SYNC__';
+const out=t
+  .replace('__CHECKIN_SYNC__',()=>SYNC)
   .replace('__PHASES_JSON__',()=>JSON.stringify(PH.map(p=>({name:p[0],range:p[1]}))))
   .replace('__DATA_JSON__',()=>JSON.stringify(DATA));
-fs.writeFileSync(P,t);
+fs.writeFileSync(P,out);
 
 console.log('ok',DATA.length,'→',path.basename(F),'+',path.basename(P));
